@@ -73,13 +73,15 @@ if Rails.env.development?
     monitor.update!(response_code: 200, response_time:)
   end
 
-  puma_backlog = Measurement.find_or_create_by_name!("Puma backlog")
-  puma_backlog.update!(unit: "req")
-  if puma_backlog.samples.where(timestamp: 25.hours.ago..).none?
+  { "Puma backlog" => [ "req", 4 ], "Memory usage" => [ "MB", 512 ] }.each do |name, (unit, base)|
+    measurement = Measurement.find_or_create_by_name!(name)
+    measurement.update!(unit:)
+    next if measurement.samples.where(timestamp: 25.hours.ago..).exists?
+
     # One sample every 20 minutes for the last 24 hours (like AggregateSamplesJob)
     72.downto(0) do |i|
-      value = (4 + 3 * Math.sin(i / 6.0) + rand(3)).round
-      puma_backlog.samples.create!(timestamp: (i * 20).minutes.ago, value:, min: [ value - rand(3), 0 ].max, max: value + rand(4))
+      value = (base * (1 + 0.75 * Math.sin(i / 6.0) + rand * 0.75)).round
+      measurement.samples.create!(timestamp: (i * 20).minutes.ago, value:, min: (value * (1 - rand * 0.5)).round, max: (value * (1 + rand)).round)
     end
   end
 
