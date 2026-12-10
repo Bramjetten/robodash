@@ -132,10 +132,15 @@
   </div>
 
   <% if @widgets.any? %>
-    <div class="bg-zinc-900 rounded-2xl p-4 space-y-5">
-      <div class="grid sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 items-start">
-        <%= render @widgets %>
-      </div>
+    <div class="space-y-5">
+      <%# Widgets with graphs go first, in their own container %>
+      <% @widgets.partition(&:measurement?).reject(&:empty?).each do |widgets| %>
+        <div class="bg-zinc-900 rounded-2xl p-4">
+          <div class="grid sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 items-start">
+            <%= render widgets %>
+          </div>
+        </div>
+      <% end %>
     </div>
   <% else %>
     <div class="p-5 text-zinc-400 text-center col-span-4 rounded-full bg-zinc-700/40 backdrop-blur-md">Add something to monitor using the API</div>
