@@ -35,7 +35,7 @@ RUN apt-get update -qq && \
 
 # Install application gems
 COPY Gemfile Gemfile.lock ./
-RUN bundle install --jobs 1
+RUN bundle install
 
 RUN rm -rf ~/.bundle/ 
 RUN rm -rf "${BUNDLE_PATH}"/ruby/*/cache
